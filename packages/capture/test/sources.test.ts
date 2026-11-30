@@ -62,6 +62,20 @@ describe("Linux parsers", () => {
     ]);
   });
 
+  it("parses monitors positioned left or above the primary display", () => {
+    const monitors = parseXrandrMonitors(
+      "Monitors: 3\n" +
+        " 0: +*eDP-1 1920/344x1080/194+0+0 eDP-1\n" +
+        " 1: +HDMI-1 1920/500x1080/300-1920+0 HDMI-1\n" +
+        " 2: +DP-1 1280/300x1024/240+0-1024 DP-1\n",
+    );
+    expect(monitors).toEqual([
+      { name: "eDP-1", primary: true, x: 0, y: 0, width: 1920, height: 1080 },
+      { name: "HDMI-1", primary: false, x: -1920, y: 0, width: 1920, height: 1080 },
+      { name: "DP-1", primary: false, x: 0, y: -1024, width: 1280, height: 1024 },
+    ]);
+  });
+
   it("puts the primary monitor first, so display:0 is the main one", () => {
     expect(primaryFirst(parseXrandrMonitors(XRANDR)).map((s) => s.name)).toEqual(["HDMI-1", "eDP-1"]);
   });
